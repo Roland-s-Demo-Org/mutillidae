@@ -103,12 +103,26 @@
 			}// end if $lValidateFileUpload
 			
 			if ($lFileValid){
-				if (move_uploaded_file($lFileTempName, $lFilePermanentName)) {
+				$baseReal = realpath($lTempDirectory);
+				$targetReal = realpath($lFilePermanentName);
+				if ($baseReal === false) {
+					throw new \Exception('Invalid file path');
+				}
+				if ($targetReal === false) {
+					$dirReal = realpath(dirname($lFilePermanentName));
+					if ($dirReal === false || ($dirReal !== $baseReal && mb_strpos($dirReal, $baseReal . DIRECTORY_SEPARATOR) !== 0)) {
+						throw new \Exception('Invalid file path');
+					}
+					$targetReal = $dirReal . DIRECTORY_SEPARATOR . basename($lFilePermanentName);
+				} elseif ($targetReal !== $baseReal && mb_strpos($targetReal, $baseReal . DIRECTORY_SEPARATOR) !== 0) {
+					throw new \Exception('Invalid file path');
+				}
+				if (move_uploaded_file($lFileTempName, $targetReal)) {
 					$lFileMovedSuccessfully = true;
-					$lFileMovedMessage = "File moved to {$lFilePermanentName}";
+					$lFileMovedMessage = "File moved to {$targetReal}";
 				}else{
 					$lFileMovedSuccessfully = false;
-					$lFileMovedMessage = "Error Detected. Unable to move PHP temp file {$lTempDirectory} to permanent location {$lFilePermanentName}";
+					$lFileMovedMessage = "Error Detected. Unable to move PHP temp file {$lTempDirectory} to permanent location {$targetReal}";
 					throw new Exception($lFileMovedMessage);
 				}//end if move_uploaded_file
 			}// end if $lFileValid
