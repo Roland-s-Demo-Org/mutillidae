@@ -99,7 +99,7 @@ jobs:
 
       # Step 9: Run StackHawk Scan
       - name: Run StackHawk Scan
-        uses: stackhawk/hawkscan-action@main
+        uses: stackhawk/hawkscan-action@d4e7bbecb55bb61d3c0c07a715c67cf85b468a43 # main
         with:
           workspace: mutillidae  # Path to the workspace.
           apiKey: ${{ secrets.HAWK_API_KEY }}     # Secret key for authentication.
