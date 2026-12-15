@@ -116,7 +116,7 @@
 
 		   	if (!$lValidationFailed){
 		   		$lRowsAffected = $SQLQueryHandler->insertNewUserAccount($lUsername, $lPassword, $lFirstName, $lLastName, $lUserSignature);
-				echo '<h2 class="success-message">Account created for ' . $lUsernameText .'. '.$lRowsAffected.' rows inserted.</h2>';
+				echo '<h2 class="success-message">Account created for ' . htmlentities($lUsernameText, ENT_QUOTES) .'. '.$lRowsAffected.' rows inserted.</h2>';
 				$LogHandler->writeToLog("Added account for: " . $lUsername);
 		   	}// end if (!$lValidationFailed)
 

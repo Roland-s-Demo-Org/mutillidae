@@ -26,7 +26,7 @@
 			echo '	<div class="help-text-header">
 					Hack with confidence.
 					<br/>
-					Page ' . $lPageName . ' is vulnerable to at least the following:</div>';
+					Page ' . htmlentities($lPageName, ENT_QUOTES) . ' is vulnerable to at least the following:</div>';
 
 		    while($row = $lQueryResult->fetch_object()){
 				echo $row->help_text;
