@@ -223,9 +223,27 @@ class MySQLHandler {
 
 	}// end private function serializeMySQLImprovedObjectProperties()
 
-	private function doExecuteQuery($pQueryString){
+	private function doExecuteQuery($pQueryString, $pParameters = null){
 
 		try {
+			if (is_array($pParameters) && count($pParameters) > 0) {
+				$lStatement = $this->mMySQLConnection->prepare($pQueryString);
+				if (!$lStatement) {
+					throw new Exception("Error preparing query: ".$this->serializeMySQLImprovedObjectProperties().")");
+				}// end if
+				$lValues = array_values($pParameters);
+				$lStatement->bind_param(str_repeat('s', count($lValues)), ...$lValues);
+				if (!$lStatement->execute()) {
+					throw new Exception("Error executing query: ".$this->serializeMySQLImprovedObjectProperties().")");
+				}// end if
+				$lResult = $lStatement->get_result();
+				if ($lResult === false) {
+					$lResult = true;
+				}// end if
+				$lStatement->close();
+				return $lResult;
+			}// end if parameters were supplied
+
 			$lResult = $this->mMySQLConnection->query($pQueryString);
 
 			if (!$lResult) {
@@ -323,8 +341,8 @@ class MySQLHandler {
 		return $this->mMySQLConnection->affected_rows;
 	}//end function
 
-	public function executeQuery($pQueryString){
-		return $this->doExecuteQuery($pQueryString);
+	public function executeQuery($pQueryString, $pParameters = null){
+		return $this->doExecuteQuery($pQueryString, $pParameters);
 	}// end public function executeQuery
 
 	public function closeDatabaseConnection(){

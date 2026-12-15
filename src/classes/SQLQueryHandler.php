@@ -146,10 +146,6 @@ class SQLQueryHandler {
 
 	public function getPageLevelOneHelpIncludeFiles($pPageName){
 
-		if ($this->stopSQLInjection){
-			$pPageName = $this->mMySQLHandler->escapeDangerousCharacters($pPageName);
-		}// end if
-
 		$lQueryString  = "
 			SELECT	level_1_help_include_files.level_1_help_include_file_key,
 					level_1_help_include_files.level_1_help_include_file_description
@@ -157,25 +153,21 @@ class SQLQueryHandler {
 			INNER JOIN level_1_help_include_files
 			ON 	page_help.help_text_key =
 				level_1_help_include_files.level_1_help_include_file_key
-			WHERE page_help.page_name = '" . $pPageName . "' " .
+			WHERE page_help.page_name = ? " .
 			"ORDER BY page_help.order_preference";
 
-		return $this->mMySQLHandler->executeQuery($lQueryString);
+		return $this->mMySQLHandler->executeQuery($lQueryString, array($pPageName));
 	}//end public function getPageLevelOneHelpIncludeFiles
 
 	public function getLevelOneHelpIncludeFile($pIncludeFileKey){
-
-		if ($this->stopSQLInjection){
-			$pIncludeFileKey = $this->mMySQLHandler->escapeDangerousCharacters($pIncludeFileKey);
-		}// end if
 
 		$lQueryString  = "
 			SELECT	level_1_help_include_files.level_1_help_include_file,
 					level_1_help_include_files.level_1_help_include_file_description
 			FROM level_1_help_include_files
-			WHERE level_1_help_include_files.level_1_help_include_file_key = " . $pIncludeFileKey;
+			WHERE level_1_help_include_files.level_1_help_include_file_key = ?";
 
-		return $this->mMySQLHandler->executeQuery($lQueryString);
+		return $this->mMySQLHandler->executeQuery($lQueryString, array($pIncludeFileKey));
 	}//end public function getPageLevelOneHelpIncludeFiles
 
 	public function deleteCapturedData(){
@@ -198,18 +190,10 @@ class SQLQueryHandler {
 
 	public function insertVoteIntoUserPoll(/*Text*/ $pToolName, /*Text*/ $pUserName){
 
-		if ($this->stopSQLInjection){
-			$pToolName = $this->mMySQLHandler->escapeDangerousCharacters($pToolName);
-			$pUserName = $this->mMySQLHandler->escapeDangerousCharacters($pUserName);
-		}// end if
-
 		$lQueryString  = "
-			INSERT INTO user_poll_results(tool_name, username, date) VALUES ('".
-				$pToolName . "', '".
-				$pUserName  . "', " .
-				" now() );";
+			INSERT INTO user_poll_results(tool_name, username, date) VALUES (?, ?, now() );";
 
-		return $this->mMySQLHandler->executeQuery($lQueryString);
+		return $this->mMySQLHandler->executeQuery($lQueryString, array($pToolName, $pUserName));
 	}//end public function insertVoteIntoUserPoll
 
 	public function getUserPollVotes(){
@@ -224,33 +208,21 @@ class SQLQueryHandler {
 
 	public function insertBlogRecord($pBloggerName, $pBlogEntry){
 
-		if ($this->stopSQLInjection){
-			$pBloggerName = $this->mMySQLHandler->escapeDangerousCharacters($pBloggerName);
-			$pBlogEntry = $this->mMySQLHandler->escapeDangerousCharacters($pBlogEntry);
-		}// end if
-
 		$lQueryString  = "
-			INSERT INTO blogs_table(blogger_name, comment, date) VALUES ('".
-				$pBloggerName . "', '".
-				$pBlogEntry  . "', " .
-				" now() )";
+			INSERT INTO blogs_table(blogger_name, comment, date) VALUES (?, ?, now() )";
 
-		return $this->mMySQLHandler->executeQuery($lQueryString);
+		return $this->mMySQLHandler->executeQuery($lQueryString, array($pBloggerName, $pBlogEntry));
 	}//end public function insertBlogRecord
 
 	public function getBlogRecord($pBloggerName){
 
-		if ($this->stopSQLInjection){
-			$pBloggerName = $this->mMySQLHandler->escapeDangerousCharacters($pBloggerName);
-		}// end if
-
 		$lQueryString = "
 			SELECT * FROM blogs_table
-			WHERE blogger_name like '{$pBloggerName}%'
+			WHERE blogger_name like ?
 			ORDER BY date DESC
 			LIMIT 0 , 100";
 
-		return $this->mMySQLHandler->executeQuery($lQueryString);
+		return $this->mMySQLHandler->executeQuery($lQueryString, array($pBloggerName . '%'));
 	}//end public function getBlogRecord
 
 	public function getPenTestTool($pPostedToolID){
@@ -258,12 +230,10 @@ class SQLQueryHandler {
   		 * Note: While escaping works ok in some case, it is not the best defense.
  		 * Using stored procedures is a much stronger defense.
  		 */
-		if ($this->stopSQLInjection){
-			$pPostedToolID = $this->mMySQLHandler->escapeDangerousCharacters($pPostedToolID);
-		}// end if
-
+		$lParameters = array();
 		if ($pPostedToolID != "c84326e4-7487-41d3-91fd-88280828c756"){
-			$lWhereClause = " WHERE tool_id = '".$pPostedToolID."';";
+			$lWhereClause = " WHERE tool_id = ?;";
+			$lParameters[] = $pPostedToolID;
 		}else{
 			$lWhereClause = ";";
 		}// end if
@@ -272,7 +242,7 @@ class SQLQueryHandler {
 			SELECT	tool_id, tool_name, phase_to_use, tool_type, comment
 			FROM 	pen_test_tools" .
 			$lWhereClause;
-		return $this->mMySQLHandler->executeQuery($lQueryString);
+		return $this->mMySQLHandler->executeQuery($lQueryString, $lParameters);
 	}//end public function getPenTestTool
 
 	public function getPenTestTools(){
@@ -301,12 +271,8 @@ class SQLQueryHandler {
 	* Note: While escaping works ok in some case, it is not the best defense.
 		* Using stored procedures is a much stronger defense.
 	*/
-	if ($this->stopSQLInjection){
-		$pRecordIdentifier = $this->mMySQLHandler->escapeDangerousCharacters($pRecordIdentifier);
-	}// end if
-
-	$lQueryString  = "SELECT identificationToken, title FROM youTubeVideos WHERE recordIndetifier = " .	$pRecordIdentifier . ";";
-	$lQueryResult = $this->mMySQLHandler->executeQuery($lQueryString);
+	$lQueryString  = "SELECT identificationToken, title FROM youTubeVideos WHERE recordIndetifier = ?;";
+	$lQueryResult = $this->mMySQLHandler->executeQuery($lQueryString, array($pRecordIdentifier));
 	return $lQueryResult->fetch_object();
 	}//end public function getYouTubeVideo
 
@@ -319,14 +285,10 @@ class SQLQueryHandler {
 
 	public function accountExists($pUsername){
 
-		if ($this->stopSQLInjection){
-			$pUsername = $this->mMySQLHandler->escapeDangerousCharacters($pUsername);
-		}// end if
-
 		$lQueryString =
-		"SELECT username FROM accounts WHERE username='".$pUsername."';";
+		"SELECT username FROM accounts WHERE username=?;";
 
-		$lQueryResult = $this->mMySQLHandler->executeQuery($lQueryString);
+		$lQueryResult = $this->mMySQLHandler->executeQuery($lQueryString, array($pUsername));
 
 		if (isset($lQueryResult->num_rows)){
 			return $lQueryResult->num_rows > 0;
@@ -338,18 +300,13 @@ class SQLQueryHandler {
 
 	public function authenticateAccount($pUsername, $pPassword){
 
-		if ($this->stopSQLInjection){
-			$pUsername = $this->mMySQLHandler->escapeDangerousCharacters($pUsername);
-			$pPassword = $this->mMySQLHandler->escapeDangerousCharacters($pPassword);
-		}// end if
-
 		$lQueryString =
 			"SELECT username ".
 			"FROM accounts ".
-			"WHERE username='".$pUsername."' ".
-			"AND password='".$pPassword."';";
+			"WHERE username=? ".
+			"AND password=?;";
 
-		$lQueryResult = $this->mMySQLHandler->executeQuery($lQueryString);
+		$lQueryResult = $this->mMySQLHandler->executeQuery($lQueryString, array($pUsername, $pPassword));
 
 		if (isset($lQueryResult->num_rows)){
 			return $lQueryResult->num_rows > 0;
@@ -364,27 +321,19 @@ class SQLQueryHandler {
 		 * Note: While escaping works ok in some case, it is not the best defense.
 		* Using stored procedures is a much stronger defense.
 		*/
-		if ($this->stopSQLInjection){
-			$pUsername = $this->mMySQLHandler->escapeDangerousCharacters($pUsername);
-		}// end if
-
 		$lQueryString =
 		"SELECT username, firstname, lastname, mysignature
 		 FROM accounts
-		 WHERE username='".$pUsername."'";
+		 WHERE username=?";
 
-		return $this->mMySQLHandler->executeQuery($lQueryString);
+		return $this->mMySQLHandler->executeQuery($lQueryString, array($pUsername));
 	}//end public function getNonSensitiveAccountInformation
 
 	public function getUserAccountByID($pUserID){
 
-		if ($this->stopSQLInjection){
-			$pUserID = $this->mMySQLHandler->escapeDangerousCharacters($pUserID);
-		}// end if
+		$lQueryString = "SELECT * FROM accounts WHERE cid=?";
 
-		$lQueryString = "SELECT * FROM accounts WHERE cid='" . $pUserID . "'";
-
-		return $this->mMySQLHandler->executeQuery($lQueryString);
+		return $this->mMySQLHandler->executeQuery($lQueryString, array($pUserID));
 	}//end public function getUserAccountByID
 
 	public function getUserAccount($pUsername, $pPassword){
@@ -393,17 +342,11 @@ class SQLQueryHandler {
  		 * Using stored procedures is a much stronger defense.
  		 */
 
-		if ($this->stopSQLInjection){
-			$pUsername = $this->mMySQLHandler->escapeDangerousCharacters($pUsername);
-			$pPassword = $this->mMySQLHandler->escapeDangerousCharacters($pPassword);
-		}// end if
-
 		$lQueryString =
 			"SELECT * FROM accounts
-			WHERE username='".$pUsername.
-			"' AND password='".$pPassword."'";
+			WHERE username=? AND password=?";
 
-		return $this->mMySQLHandler->executeQuery($lQueryString);
+		return $this->mMySQLHandler->executeQuery($lQueryString, array($pUsername, $pPassword));
 	}//end public function getUserAccount
 
 	public function getAccountByClientId($pClientId){
@@ -411,12 +354,8 @@ class SQLQueryHandler {
 		 * Vulnerability: Using direct user input in SQL without escaping or parameterization,
 		 * making it vulnerable to SQL injection.
 		 */
-		if ($this->stopSQLInjection) {
-			$pClientId = $this->mMySQLHandler->escapeDangerousCharacters($pClientId);
-		}
-	
-		$lQueryString = "SELECT * FROM accounts WHERE client_id='" . $pClientId . "'";
-		return $this->mMySQLHandler->executeQuery($lQueryString);
+		$lQueryString = "SELECT * FROM accounts WHERE client_id=?";
+		return $this->mMySQLHandler->executeQuery($lQueryString, array($pClientId));
 	}
 	
 	public function authenticateByClientCredentials($pClientId, $pClientSecret){
@@ -424,17 +363,12 @@ class SQLQueryHandler {
 		 * Vulnerability: Directly using user-supplied client_id and client_secret without proper escaping,
 		 * making this function vulnerable to SQL injection.
 		 */
-		if ($this->stopSQLInjection) {
-			$pClientId = $this->mMySQLHandler->escapeDangerousCharacters($pClientId);
-			$pClientSecret = $this->mMySQLHandler->escapeDangerousCharacters($pClientSecret);
-		}
-	
 		$lQueryString =
 			"SELECT COUNT(*) AS count FROM accounts " .
-			"WHERE client_id='" . $pClientId . "' " .
-			"AND client_secret='" . $pClientSecret . "'";
+			"WHERE client_id=? " .
+			"AND client_secret=?";
 		
-		$result = $this->mMySQLHandler->executeQuery($lQueryString);
+		$result = $this->mMySQLHandler->executeQuery($lQueryString, array($pClientId, $pClientSecret));
 		$row = $result->fetch_assoc();
 	
 		return $row['count'] > 0;
@@ -448,28 +382,12 @@ class SQLQueryHandler {
 		 * Note: While escaping works ok in some cases, it is not the best defense.
 		 * Using stored procedures is a much stronger defense.
 		 */
-		if ($this->stopSQLInjection){
-			$pUsername = $this->mMySQLHandler->escapeDangerousCharacters($pUsername);
-			$pPassword = $this->mMySQLHandler->escapeDangerousCharacters($pPassword);
-			$pFirstName = $this->mMySQLHandler->escapeDangerousCharacters($pFirstName);
-			$pLastName = $this->mMySQLHandler->escapeDangerousCharacters($pLastName);
-			$pSignature = $this->mMySQLHandler->escapeDangerousCharacters($pSignature);
-		}// end if
-	
 		$lClientID = $this->generateClientID();
 		$lClientSecret = $this->generateClientSecret();
 			
-		$lQueryString = "INSERT INTO accounts (username, password, firstname, lastname, mysignature, client_id, client_secret) VALUES ('" .
-			$pUsername ."', '" .
-			$pPassword . "', '" .
-			$pFirstName . "', '" .
-			$pLastName . "', '" .
-			$pSignature . "', '" .
-			$lClientID . "', '" .
-			$lClientSecret .
-			"')";
+		$lQueryString = "INSERT INTO accounts (username, password, firstname, lastname, mysignature, client_id, client_secret) VALUES (?, ?, ?, ?, ?, ?, ?)";
 	
-		if ($this->mMySQLHandler->executeQuery($lQueryString)){
+		if ($this->mMySQLHandler->executeQuery($lQueryString, array($pUsername, $pPassword, $pFirstName, $pLastName, $pSignature, $lClientID, $lClientSecret))){
 			return $this->mMySQLHandler->affected_rows();
 		}else{
 			return 0;
@@ -484,31 +402,12 @@ class SQLQueryHandler {
 		$pClientReferrer,
 		$pCapturedData
 	){
-		if ($this->stopSQLInjection){
-			$pClientIP = $this->mMySQLHandler->escapeDangerousCharacters($pClientIP);
-			$pClientHostname = $this->mMySQLHandler->escapeDangerousCharacters($pClientHostname);
-			$pClientPort = $this->mMySQLHandler->escapeDangerousCharacters($pClientPort);
-			$pClientUserAgentString = $this->mMySQLHandler->escapeDangerousCharacters($pClientUserAgentString);
-			$pClientReferrer = $this->mMySQLHandler->escapeDangerousCharacters($pClientReferrer);
-		}// end if
-
-		/* Always encode to prevent captured data from breaking query */
-		$pCapturedData = $this->mMySQLHandler->escapeDangerousCharacters($pCapturedData);
-
 		$lQueryString =
 			"INSERT INTO captured_data(" .
 				"ip_address, hostname, port, user_agent_string, referrer, data, capture_date" .
-			") VALUES ('".
-				$pClientIP . "', '".
-				$pClientHostname . "', '".
-				$pClientPort . "', '".
-				$pClientUserAgentString . "', '".
-				$pClientReferrer . "', '".
-				$pCapturedData . "', ".
-				" now()" .
-			")";
+			") VALUES (?, ?, ?, ?, ?, ?, now())";
 
-		return $this->mMySQLHandler->executeQuery($lQueryString);
+		return $this->mMySQLHandler->executeQuery($lQueryString, array($pClientIP, $pClientHostname, $pClientPort, $pClientUserAgentString, $pClientReferrer, $pCapturedData));
 	}//end public function insertBlogRecord
 
 	/* -----------------------------------------
@@ -519,13 +418,6 @@ class SQLQueryHandler {
 		 * Note: While escaping works ok in some cases, it is not the best defense.
 		 * Using stored procedures is a much stronger defense.
 		 */
-		if ($this->stopSQLInjection){
-			$pUsername = $this->mMySQLHandler->escapeDangerousCharacters($pUsername);
-			$pPassword = $this->mMySQLHandler->escapeDangerousCharacters($pPassword);
-			$pFirstName = $this->mMySQLHandler->escapeDangerousCharacters($pFirstName);
-			$pLastName = $this->mMySQLHandler->escapeDangerousCharacters($pLastName);
-			$pSignature = $this->mMySQLHandler->escapeDangerousCharacters($pSignature);
-		}
 	
 		if ($pUpdateClientID){
 			$lClientID = $this->generateClientID();
@@ -539,28 +431,33 @@ class SQLQueryHandler {
 			$lClientSecret = "";
 		}
 	
+		$lParameters = array($pUsername, $pPassword, $pFirstName, $pLastName, $pSignature);
+
 		$lQueryString = 
 			"UPDATE accounts
 			SET
-				username = '".$pUsername."',
-				password = '".$pPassword."',
-				firstname = '".$pFirstName."',
-				lastname = '".$pLastName."',
-				mysignature = '".$pSignature."'";
+				username = ?,
+				password = ?,
+				firstname = ?,
+				lastname = ?,
+				mysignature = ?";
 	
 		if ($pUpdateClientID){
 			$lQueryString .= "," .
-				"client_id = '".$lClientID."'";
+				"client_id = ?";
+			$lParameters[] = $lClientID;
 		}
 	
 		if ($pUpdateClientSecret){
 			$lQueryString .= "," .
-				"client_secret = '".$lClientSecret."'";
+				"client_secret = ?";
+			$lParameters[] = $lClientSecret;
 		}
 	
-		$lQueryString .= " WHERE username = '".$pUsername."';";
+		$lQueryString .= " WHERE username = ?;";
+		$lParameters[] = $pUsername;
 	
-		if ($this->mMySQLHandler->executeQuery($lQueryString)){
+		if ($this->mMySQLHandler->executeQuery($lQueryString, $lParameters)){
 			return $this->mMySQLHandler->affected_rows();
 		} else {
 			return 0;
@@ -571,12 +468,8 @@ class SQLQueryHandler {
 	 * Delete Queries
 	* ----------------------------------------- */
 	public function deleteUser($pUsername){
-		if ($this->stopSQLInjection){
-			$pUsername = $this->mMySQLHandler->escapeDangerousCharacters($pUsername);
-		}// end if
-
-		$lQueryString  = "DELETE FROM accounts WHERE username = '".$pUsername."';";
-		if ($this->mMySQLHandler->executeQuery($lQueryString)){
+		$lQueryString  = "DELETE FROM accounts WHERE username = ?;";
+		if ($this->mMySQLHandler->executeQuery($lQueryString, array($pUsername))){
 			return $this->mMySQLHandler->affected_rows();
 		}else{
 			return 0;
