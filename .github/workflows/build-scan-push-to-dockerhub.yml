@@ -31,14 +31,14 @@ jobs:
     steps:
       # Step 1: Check out the mutillidae repository codebase into the `mutillidae` directory.
       - name: Check out the mutillidae codebase
-        uses: actions/checkout@main
+        uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # main
         with:
           repository: webpwnized/mutillidae
           path: mutillidae  # Check out the code to this directory
 
       # Step 2: Check out the mutillidae-docker repository codebase into the `mutillidae-docker` directory.
       - name: Check out the mutillidae-docker codebase
-        uses: actions/checkout@main
+        uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # main
         with:
           repository: webpwnized/mutillidae-docker
           path: mutillidae-docker  # Check out the code to this directory
@@ -55,22 +55,22 @@ jobs:
 
       # Step 4: Set up QEMU on the runner to support different architectures.
       - name: Set up QEMU on the runner
-        uses: docker/setup-qemu-action@master
+        uses: docker/setup-qemu-action@60d141391fb40bafd35e12596f5ff964ac05b851 # master
 
       # Step 5: Set up Docker Buildx, a CLI plugin that allows for multi-platform builds.
       - name: Set up Docker Buildx on the runner
-        uses: docker/setup-buildx-action@master
+        uses: docker/setup-buildx-action@3f5ea3913cb64e6277fd69354f5ed14f01d62efd # master
 
       # Step 6: Log in to Docker Hub using secrets stored in the GitHub repository.
       - name: Login to Docker Hub
-        uses: docker/login-action@master
+        uses: docker/login-action@9913a7f286035e7f7d4e6649a9e524bd93b5c315 # master
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       # Step 7: Cache Trivy database to reduce repeated downloads
       - name: Cache Trivy database
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ~/.cache/trivy
           key: trivy-db-cache-${{ runner.os }}-${{ hashFiles('**/*.lock') }}
@@ -89,7 +89,7 @@ jobs:
 
       # Step 9: Build and load the container using Docker Buildx.
       - name: Build and Load Container
-        uses: docker/build-push-action@master
+        uses: docker/build-push-action@b365ddf7460bdab521215460372cb6137e294797 # master
         with:
           context: mutillidae-docker/.build/${{ matrix.container_name }}/  # Adjust path based on the working directory
           file: mutillidae-docker/.build/${{ matrix.container_name }}/Dockerfile
@@ -98,7 +98,7 @@ jobs:
 
       # Step 10: Run the Trivy vulnerability scanner on the built container.
       - name: Run Trivy vulnerability scanner on Container
-        uses: aquasecurity/trivy-action@master
+        uses: aquasecurity/trivy-action@475ab18123c21804f6ef7a5d0f5c80d7f136cc78 # master
         with:
           image-ref: 'webpwnized/mutillidae:${{ matrix.container_name }}'
           format: 'sarif'
@@ -112,14 +112,14 @@ jobs:
       
       # Step 12: Upload Trivy scan results to the GitHub Security tab.
       - name: Upload Trivy scan results to GitHub Security tab
-        uses: github/codeql-action/upload-sarif@main
+        uses: github/codeql-action/upload-sarif@85fbd84f16fa50e45d9220231f4d97196476e3bf # main
         with:
           sarif_file: '${{ matrix.container_name }}-trivy-scan-results.sarif'
           category: ${{ matrix.container_name }}
 
       # Step 13: Push the container to Docker Hub.
       - name: Push Container
-        uses: docker/build-push-action@master
+        uses: docker/build-push-action@b365ddf7460bdab521215460372cb6137e294797 # master
         with:
           context: mutillidae-docker/.build/${{ matrix.container_name }}/  # Adjust path based on the working directory
           file: mutillidae-docker/.build/${{ matrix.container_name }}/Dockerfile
@@ -128,7 +128,7 @@ jobs:
 
       # Step 14: Push the container with the version number to Docker Hub.
       - name: Push Container with version number
-        uses: docker/build-push-action@master
+        uses: docker/build-push-action@b365ddf7460bdab521215460372cb6137e294797 # master
         with:
           context: mutillidae-docker/.build/${{ matrix.container_name }}/  # Adjust path based on the working directory
           file: mutillidae-docker/.build/${{ matrix.container_name }}/Dockerfile
