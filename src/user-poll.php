@@ -184,7 +184,7 @@
 			</tr>
 			<tr>
 				<td class="label">
-					Your Initials:<input type="text" name="initials" <?php echo $lHTMLControlAttributes ?> value="<?php echo $lUserInitials; ?>"/>
+					Your Initials:<input type="text" name="initials" <?php echo $lHTMLControlAttributes ?> value="<?php echo htmlentities($lUserInitials, ENT_QUOTES); ?>"/>
 				</td>
 			</tr>
 			<tr><td></td></tr>
