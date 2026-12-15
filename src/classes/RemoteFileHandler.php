@@ -59,7 +59,6 @@ class RemoteFileHandler {
 				$ch = curl_init($pPage);
 				curl_setopt($ch, CURLOPT_NOBODY, true);
 				/* Status 4xx: Client messed up, Status 5xx: Server messed up */
-				curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
 				$data = curl_exec($ch);
 				$httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
 				/* Status 4xx: Client messed up, Status 5xx: Server messed up */
